@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Entrar na AgendaBela{% endblock %}
+{% block content %}
+<main class="auth">
+  <div class="auth__box">
+    <a class="auth__marca" href="{% url 'contas:login' %}">AgendaBela</a>
+    <div class="card">
+      <h1>Entrar</h1>
+      <p class="suave">Acesse o painel da sua agenda.</p>
+      <form method="post" data-uma-vez>
+        {% csrf_token %}
+        {% for e in form.non_field_errors %}<div class="alert alert--erro" role="alert"><p>{{ e }}</p></div>{% endfor %}
+        {% include "componentes/_campo.html" with campo=form.username %}
+        {% include "componentes/_campo.html" with campo=form.password %}
+        <input type="hidden" name="next" value="{{ next }}">
+        <button type="submit" class="btn btn-primary btn-block">Entrar</button>
+      </form>
+    </div>
+    <p class="centro suave">Ainda não tem conta? <a href="{% url 'contas:cadastro' %}">Criar conta grátis</a></p>
+  </div>
+</main>
+{% endblock %}

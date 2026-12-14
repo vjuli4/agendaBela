@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+{% block title %}Agende com {{ prof.nome_negocio }}{% endblock %}
+{% block theme_color %}{{ prof.cor_primaria }}{% endblock %}
+{% block extra_head %}<style>:root { --cor: {{ prof.cor_primaria }}; }</style>{% endblock %}
+
+{% block content %}
+<header class="hero">
+  <div class="container">
+    <h1>{{ prof.nome_negocio }}</h1>
+    {% if prof.bio %}<p>{{ prof.bio }}</p>{% endif %}
+    {% if prof.foto %}
+      <img class="avatar" src="{{ prof.foto.url }}" alt="Foto de {{ prof.nome_negocio }}">
+    {% else %}
+      <div class="avatar" aria-hidden="true">{{ prof.nome_negocio|first|upper }}</div>
+    {% endif %}
+  </div>
+</header>
+
+<div class="folha">
+  <main class="container">
+    {% if not servicos %}
+      <div class="sucesso">
+        <h2>Agenda indisponível por enquanto</h2>
+        <p class="suave">{{ prof.nome_negocio }} ainda não cadastrou serviços.</p>
+        {% if prof.whatsapp %}
+          <a class="btn btn-primary" href="https://wa.me/55{{ prof.whatsapp }}" target="_blank" rel="noopener">Chamar no WhatsApp</a>
+        {% endif %}
+      </div>
+    {% else %}
+    <form method="post" action="{% url 'publico:agendar' slug=prof.slug %}" data-agendar data-uma-vez>
+      {% csrf_token %}
+
+      {% if form.errors %}
+        <div class="alert alert--erro" role="alert" style="margin-top:1rem">
+          {% for e in form.non_field_errors %}<p>{{ e }}</p>{% endfor %}
+          {% for campo in form %}{% for e in campo.errors %}<p>{{ e }}</p>{% endfor %}{% endfor %}
+        </div>
+      {% endif %}
+
+      {# Serviço e dia ficam juntos: qualquer mudança recarrega os horários via HTMX #}
+      <div id="seletor"
+           hx-get="{% url 'publico:horarios' slug=prof.slug %}"
+           hx-trigger="change"
+           hx-include="#seletor"
+           hx-target="#horarios"
+           hx-indicator="#horarios">
+
+        <section class="passo">
+          <h2 class="passo__titulo"><span class="passo__n">1</span>Escolha o serviço</h2>
+          {% for s in servicos %}
+            <label class="pick pick--servico">
+              <input type="radio" name="servico" value="{{ s.pk }}" required
+                     data-nome="{{ s.nome }}"
+                     {% if form.servico.value|stringformat:"s" == s.pk|stringformat:"s" or forloop.first and not form.is_bound %}checked{% endif %}>
+              <span class="pick__corpo">
+                <span class="servico__lado">
+                  {% if s.foto %}<img class="miniatura" src="{{ s.foto.url }}" alt="" loading="lazy">{% endif %}
+                  <span>
+                  <span class="servico__nome">{{ s.nome }}</span>
+                  {% if s.descricao %}<span class="servico__info">{{ s.descricao }}</span>{% endif %}
+                  <span class="servico__info">{{ s.duracao_minutos }} minutos</span>
+                  </span>
+                </span>
+                <span class="servico__preco">R$ {{ s.preco|floatformat:2 }}</span>
+              </span>
+            </label>
+          {% endfor %}
+        </section>
+
+        <section class="passo">
+          <h2 class="passo__titulo"><span class="passo__n">2</span>Escolha o dia</h2>
+          <div class="dias" role="radiogroup" aria-label="Dias disponíveis">
+            {% for d in dias %}
+              <label class="pick pick--dia">
+                <input type="radio" name="data" value="{{ d.data|date:'Y-m-d' }}"
+                       data-label="{{ d.data|date:'D, d/m' }}"{% if not d.ativo %} disabled{% endif %}>
+                <span class="pick__corpo">
+                  <small>{{ d.data|date:"D" }}</small>
+                  <strong>{{ d.data|date:"d" }}</strong>
+                  <small>{{ d.data|date:"M" }}</small>
+                </span>
+              </label>
+            {% endfor %}
+          </div>
+          <p class="dica">Dias tracejados são folga de {{ prof.nome_negocio }}.</p>
+        </section>
+      </div>
+
+      <section class="passo">
+        <h2 class="passo__titulo"><span class="passo__n">3</span>Escolha o horário</h2>
+        <div id="horarios" aria-live="polite">
+          <p class="dica">Escolha um dia para ver os horários livres.</p>
+        </div>
+      </section>
+
+      <section class="passo">
+        <h2 class="passo__titulo"><span class="passo__n">4</span>Seus dados</h2>
+        <div class="field">
+          <label for="nome">Seu nome</label>
+          <input id="nome" name="nome" type="text" maxlength="100" autocomplete="name" required
+                 value="{{ form.nome.value|default:'' }}">
+        </div>
+        <div class="field">
+          <label for="whatsapp">Seu WhatsApp</label>
+          <input id="whatsapp" name="whatsapp" type="tel" inputmode="numeric" maxlength="15"
+                 autocomplete="tel-national" placeholder="(84) 99999-9999" data-mask="telefone" required
+                 value="{{ form.whatsapp.value|default:'' }}">
+          <small>É por aqui que você recebe a confirmação.</small>
+        </div>
+        <label class="consent">
+          <input type="checkbox" name="consentimento" required>
+          <span>Concordo em compartilhar meu nome e WhatsApp com {{ prof.nome_negocio }} para fins de agendamento.</span>
+        </label>
+      </section>
+
+      <div class="barra-envio">
+        <p id="resumo" class="resumo">Escolha um horário para continuar</p>
+        <button type="submit" class="btn btn-primary btn-block" data-enviar disabled>Solicitar horário</button>
+        <p class="nota">{{ prof.nome_negocio }} confirma o seu pedido pelo WhatsApp.</p>
+      </div>
+    </form>
+    {% endif %}
+
+    <p class="rodape">Agendamento online por AgendaBela</p>
+  </main>
+</div>
+{% endblock %}

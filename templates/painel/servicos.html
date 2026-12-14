@@ -1,0 +1,49 @@
+{% extends "painel/base_painel.html" %}
+{% block title %}Serviços · AgendaBela{% endblock %}
+
+{% block conteudo %}
+<div class="page-head">
+  <h1>Serviços</h1>
+  <p>É o que suas clientes veem na página. Para parar de oferecer um serviço, pause em vez de apagar: o histórico dos atendimentos fica guardado.</p>
+</div>
+
+<details class="card"{% if form.errors or not lista %} open{% endif %}>
+  <summary>Novo serviço</summary>
+  <form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    {% for e in form.non_field_errors %}<div class="alert alert--erro">{{ e }}</div>{% endfor %}
+    {% include "componentes/_campo.html" with campo=form.foto %}
+    {% include "componentes/_campo.html" with campo=form.nome %}
+    {% include "componentes/_campo.html" with campo=form.descricao %}
+    <div class="row2">
+      {% include "componentes/_campo.html" with campo=form.preco %}
+      {% include "componentes/_campo.html" with campo=form.duracao_minutos %}
+    </div>
+    <button type="submit" class="btn btn-primary">Salvar serviço</button>
+  </form>
+</details>
+
+{% if lista %}
+<div class="lista">
+  {% for s in lista %}
+    <div class="item{% if not s.ativo %} inativo{% endif %}">
+      <div class="item__info">
+        {% if s.foto %}<img class="miniatura" src="{{ s.foto.url }}" alt="">{% else %}<span class="miniatura miniatura--vazia" aria-hidden="true">{{ s.nome|first|upper }}</span>{% endif %}
+        <div>
+        <h3>{{ s.nome }}{% if not s.ativo %} (pausado){% endif %}</h3>
+        <p>{{ s.duracao_minutos }} min, R$ {{ s.preco|floatformat:2 }}</p>
+        </div>
+      </div>
+      <div class="item__acoes">
+        <a class="btn btn-ghost btn-sm" href="{% url 'painel:servico_editar' s.pk %}">Editar</a>
+        <form method="post" action="{% url 'painel:servico_alternar' s.pk %}">
+          {% csrf_token %}<button type="submit" class="btn btn-ghost btn-sm">{% if s.ativo %}Pausar{% else %}Reativar{% endif %}</button>
+        </form>
+      </div>
+    </div>
+  {% endfor %}
+</div>
+{% else %}
+  <p class="vazio">Você ainda não tem serviços. Cadastre o primeiro no formulário acima.</p>
+{% endif %}
+{% endblock %}

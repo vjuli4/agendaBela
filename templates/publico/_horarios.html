@@ -1,0 +1,15 @@
+{# Fragmento carregado pelo HTMX dentro de #horarios #}
+{% if estado == "incompleto" %}
+  <p class="dica">Escolha um dia para ver os horários livres.</p>
+{% elif livres %}
+  <div class="slots" role="radiogroup" aria-label="Horários livres">
+    {% for h in livres %}
+      <label class="pick pick--slot">
+        <input type="radio" name="inicio" value="{{ h|date:'c' }}" data-hora="{{ h|time:'H:i' }}" required>
+        <span class="pick__corpo">{{ h|time:"H:i" }}</span>
+      </label>
+    {% endfor %}
+  </div>
+{% else %}
+  <p class="dica">Sem horários livres nesse dia. Tente outro dia.</p>
+{% endif %}

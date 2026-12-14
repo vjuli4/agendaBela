@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Criar conta na AgendaBela{% endblock %}
+{% block content %}
+<main class="auth">
+  <div class="auth__box">
+    <a class="auth__marca" href="{% url 'contas:login' %}">AgendaBela</a>
+    <div class="card">
+      <h1>Crie sua agenda online</h1>
+      <p class="suave">Suas clientes agendam sozinhas pelo link da bio do Instagram. Você só aprova.</p>
+      <form method="post" data-uma-vez>
+        {% csrf_token %}
+        {% for e in form.non_field_errors %}<div class="alert alert--erro" role="alert"><p>{{ e }}</p></div>{% endfor %}
+        {% include "componentes/_campo.html" with campo=form.nome_negocio %}
+
+        <div class="field{% if form.slug.errors %} has-error{% endif %}">
+          <label for="{{ form.slug.id_for_label }}">{{ form.slug.label }}</label>
+          <div class="prefixo"><span>{{ request.get_host }}/</span>{{ form.slug }}</div>
+          <small>Esse é o link que você coloca na bio. Use letras minúsculas, números e hífen.</small>
+          {% for e in form.slug.errors %}<small class="erro">{{ e }}</small>{% endfor %}
+        </div>
+
+        {% include "componentes/_campo.html" with campo=form.whatsapp %}
+        {% include "componentes/_campo.html" with campo=form.email %}
+        {% include "componentes/_campo.html" with campo=form.senha %}
+        <button type="submit" class="btn btn-primary btn-block">Criar minha agenda</button>
+      </form>
+    </div>
+    <p class="centro suave">Já tem conta? <a href="{% url 'contas:login' %}">Entrar</a></p>
+  </div>
+</main>
+{% endblock %}

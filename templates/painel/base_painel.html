@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block theme_color %}{{ prof.cor_primaria }}{% endblock %}
+{% block extra_head %}<style>:root { --cor: {{ prof.cor_primaria }}; }</style>{% endblock %}
+
+{% block content %}
+{# Ícones (sprite): use com <svg class="ico"><use href="#i-nome"/></svg> #}
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="i-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></symbol>
+    <symbol id="i-cal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></symbol>
+    <symbol id="i-spark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 17v4M17 19h4"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="i-ban" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></symbol>
+    <symbol id="i-out" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5M21 12H9"/></symbol>
+  </defs>
+</svg>
+
+<div class="app">
+  <aside class="side">
+    <a class="side__marca" href="{% url 'painel:dashboard' %}">AgendaBela</a>
+
+    <nav class="nav" aria-label="Menu do painel">
+      <a href="{% url 'painel:dashboard' %}" class="{% if nav == 'inicio' %}is-active{% endif %}"><svg class="ico"><use href="#i-home"/></svg><span>Início</span></a>
+      <a href="{% url 'painel:agendamentos' %}" class="{% if nav == 'agenda' %}is-active{% endif %}"><svg class="ico"><use href="#i-cal"/></svg><span>Agenda</span>{% if n_pendentes %}<b class="contagem">{{ n_pendentes }}</b>{% endif %}</a>
+      <a href="{% url 'painel:servicos' %}" class="{% if nav == 'servicos' %}is-active{% endif %}"><svg class="ico"><use href="#i-spark"/></svg><span>Serviços</span></a>
+      <a href="{% url 'painel:horarios' %}" class="{% if nav == 'horarios' %}is-active{% endif %}"><svg class="ico"><use href="#i-clock"/></svg><span>Horários</span></a>
+      <a href="{% url 'painel:bloqueios' %}" class="{% if nav == 'bloqueios' %}is-active{% endif %}"><svg class="ico"><use href="#i-ban"/></svg><span>Folgas</span></a>
+      <a href="{% url 'painel:perfil' %}" class="{% if nav == 'perfil' %}is-active{% endif %}"><svg class="ico"><use href="#i-user"/></svg><span>Perfil</span></a>
+    </nav>
+
+    <div class="nav side__extra">
+      <a href="{% url 'publico:landing' slug=prof.slug %}" target="_blank" rel="noopener"><svg class="ico"><use href="#i-link"/></svg><span>Ver minha página</span></a>
+      <form method="post" action="{% url 'contas:logout' %}">{% csrf_token %}<button type="submit"><svg class="ico"><use href="#i-out"/></svg><span>Sair</span></button></form>
+    </div>
+  </aside>
+
+  <main class="main">
+    {% block conteudo %}{% endblock %}
+  </main>
+</div>
+{% endblock %}

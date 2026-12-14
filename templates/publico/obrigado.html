@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Pedido enviado para {{ prof.nome_negocio }}{% endblock %}
+{% block theme_color %}{{ prof.cor_primaria }}{% endblock %}
+{% block extra_head %}<style>:root { --cor: {{ prof.cor_primaria }}; }</style>{% endblock %}
+
+{% block content %}
+<main class="container sucesso">
+  <div class="selo">
+    <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg>
+  </div>
+  <h1>Pedido enviado</h1>
+  <p class="suave">{{ prof.nome_negocio }} vai responder pelo WhatsApp para confirmar o seu horário. Fique de olho nas mensagens.</p>
+  <p>
+    <a class="btn btn-primary" href="{% url 'publico:landing' slug=prof.slug %}">Fazer outro agendamento</a>
+  </p>
+  {% if prof.whatsapp %}
+    <p><a href="https://wa.me/55{{ prof.whatsapp }}" target="_blank" rel="noopener">Falar com {{ prof.nome_negocio }} no WhatsApp</a></p>
+  {% endif %}
+  <p class="rodape">Agendamento online por AgendaBela</p>
+</main>
+{% endblock %}

@@ -1,0 +1,55 @@
+{% extends "painel/base_painel.html" %}
+{% block title %}Folgas · AgendaBela{% endblock %}
+
+{% block conteudo %}
+<div class="page-head">
+  <h1>Folgas e bloqueios</h1>
+  <p>Feriado, férias, consulta médica: o período bloqueado some da sua página na hora.</p>
+</div>
+
+<section class="card">
+  <h2>Bloquear período</h2>
+  <form method="post">
+    {% csrf_token %}
+    {% for e in form.non_field_errors %}<div class="alert alert--erro" role="alert">{{ e }}</div>{% endfor %}
+
+    <label class="consent">
+      <input type="checkbox" name="dia_inteiro" id="id_dia_inteiro"
+             data-oculta="#bloco-horas" data-mostra="#bloco-ate"{% if form.dia_inteiro.value %} checked{% endif %}>
+      <span>Dia inteiro (folga, feriado ou férias)</span>
+    </label>
+
+    <div class="row2">
+      {% include "componentes/_campo.html" with campo=form.dia %}
+      <div id="bloco-ate">{% include "componentes/_campo.html" with campo=form.ate_dia %}</div>
+    </div>
+    <div id="bloco-horas" class="row2">
+      {% include "componentes/_campo.html" with campo=form.hora_inicio %}
+      {% include "componentes/_campo.html" with campo=form.hora_fim %}
+    </div>
+    {% include "componentes/_campo.html" with campo=form.motivo %}
+    <button type="submit" class="btn btn-primary">Bloquear período</button>
+  </form>
+</section>
+
+<section class="bloco">
+  <h2>Próximos bloqueios</h2>
+  {% if lista %}
+    <div class="lista">
+      {% for b in lista %}
+        <div class="item">
+          <div>
+            <h3>{{ b.texto }}</h3>
+            {% if b.motivo %}<p>{{ b.motivo }}</p>{% endif %}
+          </div>
+          <form method="post" action="{% url 'painel:bloqueio_remover' b.pk %}" data-confirmar="Remover este bloqueio?">
+            {% csrf_token %}<button type="submit" class="btn btn-ghost btn-sm">Remover</button>
+          </form>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <p class="vazio">Nenhum bloqueio por enquanto.</p>
+  {% endif %}
+</section>
+{% endblock %}

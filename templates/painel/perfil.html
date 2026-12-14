@@ -1,0 +1,47 @@
+{% extends "painel/base_painel.html" %}
+{% block title %}Perfil · AgendaBela{% endblock %}
+
+{% block conteudo %}
+<div class="page-head">
+  <h1>Perfil e página pública</h1>
+  <p>Nome, foto e cor que suas clientes veem. Seu endereço é <strong>{{ request.get_host }}/{{ prof.slug }}</strong>.</p>
+</div>
+
+<form method="post" enctype="multipart/form-data">
+  {% csrf_token %}
+  {% for e in form.non_field_errors %}<div class="alert alert--erro" role="alert">{{ e }}</div>{% endfor %}
+
+  <section class="card">
+    <h2>Sua página</h2>
+    {% include "componentes/_campo.html" with campo=form.nome_negocio %}
+    {% include "componentes/_campo.html" with campo=form.bio %}
+    {% include "componentes/_campo.html" with campo=form.whatsapp %}
+
+    <div class="field{% if form.foto.errors %} has-error{% endif %}">
+      <label for="{{ form.foto.id_for_label }}">Foto ou logo</label>
+      {% if prof.foto %}<img class="foto-atual" src="{{ prof.foto.url }}" alt="Foto atual">{% endif %}
+      <input type="file" name="foto" id="{{ form.foto.id_for_label }}" accept="image/*">
+      {% if prof.foto %}
+        <label class="consent" style="margin:.25rem 0 0"><input type="checkbox" name="foto-clear"><span>Remover a foto atual</span></label>
+      {% endif %}
+      <small>Imagem quadrada, até 3 MB.</small>
+      {% for e in form.foto.errors %}<small class="erro">{{ e }}</small>{% endfor %}
+    </div>
+
+    {% include "componentes/_campo.html" with campo=form.cor_primaria %}
+  </section>
+
+  <section class="card">
+    <h2>Regras de agendamento</h2>
+    {% include "componentes/_campo.html" with campo=form.passo_minutos %}
+    {% include "componentes/_campo.html" with campo=form.antecedencia_horas %}
+    {% include "componentes/_campo.html" with campo=form.dias_futuros_max %}
+  </section>
+
+  <button type="submit" class="btn btn-primary">Salvar perfil</button>
+</form>
+
+<form method="post" action="{% url 'contas:logout' %}" style="margin-top:2rem">
+  {% csrf_token %}<button type="submit" class="btn btn-ghost">Sair da conta</button>
+</form>
+{% endblock %}

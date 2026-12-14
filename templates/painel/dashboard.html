@@ -1,0 +1,56 @@
+{% extends "painel/base_painel.html" %}
+{% block title %}Início · AgendaBela{% endblock %}
+
+{% block conteudo %}
+<div class="page-head">
+  <h1>Oi, {{ prof.nome_negocio }}</h1>
+  <p>Aqui está o resumo da sua agenda.</p>
+</div>
+
+<section class="card">
+  <h2>Seu link de agendamento</h2>
+  <p class="suave" style="margin:0">Cole na bio do Instagram. As clientes escolhem o serviço e o horário sozinhas.</p>
+  <div class="linha-copiar">
+    <input id="link-publico" type="text" readonly value="{{ link_publico }}" aria-label="Link da sua página">
+    <button type="button" class="btn btn-primary" data-copiar="#link-publico">Copiar link</button>
+    <a class="btn btn-ghost" href="{{ link_publico }}" target="_blank" rel="noopener">Abrir página</a>
+  </div>
+</section>
+
+{% if not tem_servico or not tem_horario %}
+<section class="card">
+  <h2>Primeiros passos</h2>
+  <ol class="checklist">
+    <li class="{% if tem_servico %}ok{% endif %}"><a href="{% url 'painel:servicos' %}">Cadastre seu primeiro serviço</a></li>
+    <li class="{% if tem_horario %}ok{% endif %}"><a href="{% url 'painel:horarios' %}">Defina os dias e horários em que você atende</a></li>
+    <li>Copie o link acima e cole na bio do Instagram</li>
+  </ol>
+</section>
+{% endif %}
+
+<div class="resumo-faixa">
+  <div><span>Esperando resposta</span><strong>{{ n_pendentes }}</strong></div>
+  <div><span>Atendimentos hoje</span><strong>{{ n_hoje }}</strong></div>
+  <div><span>Próximos 7 dias</span><strong>{{ n_semana }}</strong></div>
+  <div><span>Previsto no mês</span><strong>R$ {{ previsto|floatformat:2 }}</strong></div>
+</div>
+
+<section class="bloco">
+  <h2>Pedidos para responder</h2>
+  {% if pendentes %}
+    <div class="lista">{% for a in pendentes %}{% include "painel/_agendamento.html" %}{% endfor %}</div>
+    <p style="margin-top:.75rem"><a href="{% url 'painel:agendamentos' %}">Ver todos os pedidos</a></p>
+  {% else %}
+    <p class="vazio">Nenhum pedido esperando resposta. Quando uma cliente agendar pelo seu link, ele aparece aqui.</p>
+  {% endif %}
+</section>
+
+<section class="bloco">
+  <h2>Próximos atendimentos</h2>
+  {% if proximos %}
+    <div class="lista">{% for a in proximos %}{% include "painel/_agendamento.html" %}{% endfor %}</div>
+  {% else %}
+    <p class="vazio">Você ainda não tem atendimentos confirmados.</p>
+  {% endif %}
+</section>
+{% endblock %}

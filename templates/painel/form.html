@@ -1,0 +1,17 @@
+{% extends "painel/base_painel.html" %}
+{% block title %}{{ titulo }} · AgendaBela{% endblock %}
+
+{% block conteudo %}
+<div class="page-head">
+  <p><a href="{{ voltar }}">Voltar</a></p>
+  <h1>{{ titulo }}</h1>
+</div>
+<section class="card">
+  <form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    {% for e in form.non_field_errors %}<div class="alert alert--erro">{{ e }}</div>{% endfor %}
+    {% for campo in form %}{% include "componentes/_campo.html" %}{% endfor %}
+    <button type="submit" class="btn btn-primary">{{ botao|default:"Salvar" }}</button>
+  </form>
+</section>
+{% endblock %}

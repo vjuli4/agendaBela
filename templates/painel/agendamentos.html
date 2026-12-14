@@ -1,0 +1,21 @@
+{% extends "painel/base_painel.html" %}
+{% block title %}Agenda · AgendaBela{% endblock %}
+
+{% block conteudo %}
+<div class="page-head">
+  <h1>Agenda</h1>
+  <p>Aprove ou recuse com um clique. O WhatsApp da cliente abre com a mensagem pronta.</p>
+</div>
+
+<nav class="tabs" aria-label="Filtro">
+  <a class="tab{% if filtro == 'pendentes' %} is-active{% endif %}" href="?f=pendentes">Pendentes{% if n_pendentes %} ({{ n_pendentes }}){% endif %}</a>
+  <a class="tab{% if filtro == 'confirmados' %} is-active{% endif %}" href="?f=confirmados">Confirmados</a>
+  <a class="tab{% if filtro == 'historico' %} is-active{% endif %}" href="?f=historico">Histórico</a>
+</nav>
+
+{% if lista %}
+  <div class="lista">{% for a in lista %}{% include "painel/_agendamento.html" %}{% endfor %}</div>
+{% else %}
+  <p class="vazio">{{ vazio }}</p>
+{% endif %}
+{% endblock %}

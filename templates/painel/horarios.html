@@ -1,0 +1,54 @@
+{% extends "painel/base_painel.html" %}
+{% block title %}Horários · AgendaBela{% endblock %}
+
+{% block conteudo %}
+<div class="page-head">
+  <h1>Horários de trabalho</h1>
+  <p>Suas clientes só enxergam horários dentro dessas faixas. Para ter intervalo de almoço, crie duas faixas no mesmo dia.</p>
+</div>
+
+<section class="card">
+  <h2>Adicionar faixa</h2>
+  <form method="post">
+    {% csrf_token %}
+    {% for e in form.non_field_errors %}<div class="alert alert--erro" role="alert">{{ e }}</div>{% endfor %}
+    <div class="field">
+      <label>Dias da semana</label>
+      <div class="chips">
+        {% for valor, nome in form.dias.field.choices %}
+          <label class="pick pick--chip">
+            <input type="checkbox" name="dias" value="{{ valor }}"{% if valor|stringformat:"s" in form.dias.value %} checked{% endif %}>
+            <span class="pick__corpo">{{ nome|slice:":3" }}</span>
+          </label>
+        {% endfor %}
+      </div>
+      {% for e in form.dias.errors %}<small class="erro">{{ e }}</small>{% endfor %}
+    </div>
+    <div class="row2">
+      {% include "componentes/_campo.html" with campo=form.inicio %}
+      {% include "componentes/_campo.html" with campo=form.fim %}
+    </div>
+    <button type="submit" class="btn btn-primary">Adicionar faixa</button>
+  </form>
+</section>
+
+<section class="card">
+  <h2>Sua semana</h2>
+  {% for num, nome, faixas in semana %}
+    <div class="dia-linha">
+      <h3>{{ nome }}</h3>
+      <div class="faixas">
+        {% for f in faixas %}
+          <span class="faixa">{{ f.inicio|time:"H:i" }} às {{ f.fim|time:"H:i" }}
+            <form method="post" action="{% url 'painel:horario_remover' f.pk %}" data-confirmar="Remover esta faixa de horário?">
+              {% csrf_token %}<button type="submit" aria-label="Remover faixa">&times;</button>
+            </form>
+          </span>
+        {% empty %}
+          <span class="suave">Folga</span>
+        {% endfor %}
+      </div>
+    </div>
+  {% endfor %}
+</section>
+{% endblock %}

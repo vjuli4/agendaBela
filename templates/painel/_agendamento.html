@@ -1,0 +1,27 @@
+{# Uma linha de agendamento. Uso: {% include "painel/_agendamento.html" %} com a variável "a" #}
+<article class="ag">
+  <div class="ag__quando">
+    <strong>{{ a.inicio|date:"H:i" }}</strong>
+    <span>{{ a.inicio|date:"D, d/m" }}</span>
+  </div>
+  <div class="ag__info">
+    <h3>{{ a.cliente_nome }}</h3>
+    <p>{{ a.servico.nome }}, {{ a.servico.duracao_minutos }} min, R$ {{ a.servico.preco|floatformat:2 }}<br>
+       <a href="{{ a.wa_chat }}" target="_blank" rel="noopener">{{ a.cliente_whatsapp }}</a></p>
+    <span class="badge badge--{{ a.status }}">{{ a.get_status_display }}</span>
+  </div>
+  <div class="ag__acoes">
+    {% if a.status == "P" %}
+      <form method="post" action="{% url 'painel:aprovar' a.pk %}" target="_blank" data-recarrega>
+        {% csrf_token %}<button type="submit" class="btn btn-primary btn-sm">Aprovar</button>
+      </form>
+      <form method="post" action="{% url 'painel:recusar' a.pk %}" target="_blank" data-recarrega data-confirmar="Recusar este pedido e avisar a cliente?">
+        {% csrf_token %}<button type="submit" class="btn btn-ghost btn-sm">Recusar</button>
+      </form>
+    {% elif a.status == "C" %}
+      <form method="post" action="{% url 'painel:cancelar' a.pk %}" target="_blank" data-recarrega data-confirmar="Cancelar este horário e avisar a cliente?">
+        {% csrf_token %}<button type="submit" class="btn btn-danger btn-sm">Cancelar horário</button>
+      </form>
+    {% endif %}
+  </div>
+</article>
